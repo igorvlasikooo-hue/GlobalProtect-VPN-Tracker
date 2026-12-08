@@ -1,0 +1,7 @@
+archive/
+exports/
+users.csv
+*.csv
+*.zip
+__pycache__/
+*.pyc
