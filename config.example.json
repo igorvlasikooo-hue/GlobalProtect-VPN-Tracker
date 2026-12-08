@@ -1,0 +1,30 @@
+{
+  "pa_host": "panorama.example.local",
+  "root_domain": "corp.local",
+  "company_prefix": "CORP",
+  "gateway_labels": {
+    "fw1-hq": "HQ",
+    "fw2-hq": "HQ",
+    "fw1-branch": "Branch",
+    "fw2-branch": "Branch"
+  },
+  "primary_gp_gateways": [
+    "fw1-hq",
+    "fw2-hq",
+    "fw1-branch",
+    "fw2-branch"
+  ],
+  "portal_labels": {
+    "GlobalProtect Cert": "GlobalProtect Cert",
+    "GlobalProtect 2FA": "GlobalProtect 2FA",
+    "GlobalProtect MDM": "GlobalProtect MDM"
+  },
+  "domain_company": {
+    "corp.local": "CORP",
+    "corp": "CORP",
+    "hq.corp.local": "CORP HQ",
+    "hq": "CORP HQ",
+    "branch.corp.local": "CORP BRANCH",
+    "branch": "CORP BRANCH"
+  }
+}

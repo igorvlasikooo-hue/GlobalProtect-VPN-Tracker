@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlobalProtect VPN Tracker</title>
+  <style>
+    :root {
+      --teal: #128f86;
+      --teal-dark: #0e756e;
+      --bg: #f3f6f7;
+      --line: #e4eaec;
+      --text: #243036;
+      --muted: #6b7c82;
+      --green: #1f9d57;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --card: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    header {
+      background: var(--teal);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 18px;
+      min-height: 58px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 650;
+      letter-spacing: 0.1px;
+      white-space: nowrap;
+    }
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: rgba(255,255,255,.16);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    nav button, .header-btn {
+      border: 0;
+      background: transparent;
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    nav button.active, nav button:hover { background: rgba(255,255,255,.16); }
+    .spacer { flex: 1; }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .pa-btn {
+      background: #0d5d63;
+      border: 1px solid rgba(255,255,255,.28);
+      font-weight: 650;
+      padding: 8px 13px;
+    }
+    .pa-btn:hover { background: #0a4b50; }
+    .merge-btn {
+      background: rgba(255,255,255,.22);
+      border: 1px solid rgba(255,255,255,.22);
+      font-weight: 600;
+      padding: 8px 12px;
+    }
+    .merge-btn:hover { background: rgba(255,255,255,.32); }
+    .archive-bar {
+      background: #fff;
+      border: 1px solid #cfe3e1;
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 9px 13px;
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .archive-bar.warn {
+      border-left-color: #c0392b;
+      background: #fff7f6;
+      border-color: #f0c9c4;
+    }
+    .archive-bar[hidden] { display: none; }
+    .archive-bar-info { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--text); }
+    .archive-bar-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pa-key-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+    .pa-checks {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .pa-checks label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      color: var(--text);
+      cursor: pointer;
+    }
+    details.sync-history {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: #fafcfd;
+      font-size: 12.5px;
+    }
+    details.sync-history summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pager[hidden] { display: none; }
+    .pager-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pager select {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 12.5px;
+    }
+    .panel-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .panel-head-row h2 { margin: 0; }
+    .loading-tag {
+      font-size: 12px;
+      color: var(--teal);
+      font-weight: 600;
+    }
+    .open-csv {
+      background: rgba(255,255,255,.18);
+      font-weight: 600;
+      padding: 8px 13px;
+    }
+    .open-csv:hover { background: rgba(255,255,255,.28); }
+    .export {
+      background: var(--green);
+      font-weight: 650;
+      padding: 8px 14px;
+    }
+    .export:hover { filter: brightness(1.06); }
+    main { max-width: 1480px; margin: 0 auto; padding: 18px; }
+    .meta {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+    .meta.err { color: #c0392b; font-weight: 600; }
+    .notice {
+      background: #eef7f6;
+      border: 1px solid #cce6e3;
+      color: #1f534f;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .notice[hidden] { display: none; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+    .card, .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .card { text-align: center; padding: 16px 12px 18px; }
+    .card .label { color: var(--muted); font-size: 13px; }
+    .card .value { margin-top: 8px; font-size: 26px; font-weight: 700; color: var(--green); }
+    .card .value.period { color: var(--text); font-size: 19px; font-weight: 650; }
+    .panel { padding: 16px; margin-bottom: 14px; }
+    .panel h2 { margin: 0 0 12px; font-size: 16px; font-weight: 650; }
+    .filters {
+      display: grid;
+      grid-template-columns: 1.3fr .85fr .7fr .7fr .65fr .65fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #d5dee1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+    }
+    input[type="checkbox"] { width: auto; margin: 0; }
+    input:disabled, button:disabled { opacity: .6; cursor: not-allowed; }
+    input:disabled { background: #f3f6f7; color: var(--muted); }
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .find {
+      background: #1c8f9a;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8.5px 14px;
+      font: inherit;
+      font-size: 13.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .find:hover { filter: brightness(1.05); }
+    .danger {
+      background: #c0392b;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8.5px 14px;
+      font: inherit;
+      font-size: 13.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .secondary {
+      background: #eef3f5;
+      color: var(--text);
+      border: 1px solid #d5dee1;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .secondary:hover { background: #e3ecef; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: #5d6f76; font-weight: 650; font-size: 12.5px; cursor: pointer; white-space: nowrap; user-select: none; }
+    tbody tr:hover { background: #f7fbfb; }
+    .num { color: var(--muted); width: 36px; }
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .pill.on { background: #e5f6ec; color: var(--green); }
+    .pill.off { background: #eef2f3; color: #607077; }
+    .overlap-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--amber-bg);
+      color: var(--amber);
+      white-space: nowrap;
+    }
+    .bars { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: grid; grid-template-columns: 240px 1fr 110px; gap: 10px; align-items: center; font-size: 13px; }
+    .track { background: #e7eef0; border-radius: 999px; height: 10px; overflow: hidden; }
+    .fill { background: var(--teal); height: 10px; border-radius: 999px; transition: width .25s ease; }
+    .note { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .note li { margin: 6px 0; }
+    .empty { padding: 28px; text-align: center; color: var(--muted); }
+    .dir-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .dir-toolbar input { max-width: 340px; }
+    .dir-actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+    .ok { color: var(--green); font-size: 13px; font-weight: 600; }
+    .err-text { color: #c0392b; font-size: 13px; font-weight: 600; }
+
+    /* Модальное окно Palo Alto API */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 29, 34, .55);
+      display: grid;
+      place-items: center;
+      z-index: 30;
+      padding: 16px;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: min(880px, 100%);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .25);
+      overflow: hidden;
+    }
+    .modal-head {
+      background: var(--teal);
+      color: #fff;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 650; }
+    .modal-close {
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pa-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .pa-section {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafcfd;
+    }
+    .pa-section h4 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pa-toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .pa-toolbar input { max-width: 240px; padding: 6px 9px; font-size: 13px; }
+    .pa-toolbar .secondary { padding: 6px 9px; font-size: 12.5px; }
+    .pa-devices {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px 10px;
+      padding: 8px 10px;
+    }
+    .pa-dev-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 0;
+      color: var(--text);
+    }
+    .pa-dev-item:hover { background: #f2f8f8; }
+    .pa-dev-item.pano-row {
+      grid-column: 1 / -1;
+      background: #eef7f6;
+      border: 1px solid #d5ece9;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .pa-dev-meta { color: var(--muted); font-size: 11.5px; font-weight: 400; }
+    .ha-badge {
+      font-size: 10.5px;
+      font-weight: 650;
+      padding: 1px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .ha-active { background: #e5f6ec; color: var(--green); }
+    .ha-passive { background: #eef2f3; color: #607077; }
+    .pa-opts {
+      display: grid;
+      grid-template-columns: 210px 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .pa-log {
+      background: #172328;
+      color: #d7e6eb;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 155px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .modal-foot {
+      border-top: 1px solid var(--line);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fafcfd;
+    }
+
+    @media (max-width: 1120px) {
+      .filters { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .cards, .filters, .pa-grid, .pa-devices, .pa-opts { grid-template-columns: 1fr; }
+      header { padding: 10px; }
+      .bar-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="logo">▣</div> GlobalProtect VPN Tracker</div>
+    <nav>
+      <button data-view="active" type="button">Активные VPN</button>
+      <button data-view="stats" class="active" type="button">Статистика VPN</button>
+      <button data-view="summary" type="button">Сводный табель</button>
+      <button data-view="compare" type="button">Сравнение</button>
+      <button data-view="sessions" type="button">Сессии</button>
+      <button data-view="settings" type="button">Настройки</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="actions">
+      <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+      <input type="file" id="merge-csv-file" accept=".csv,text/csv" hidden>
+      <button class="header-btn pa-btn" id="open-pa" type="button">Синхр. с PA</button>
+      <button class="header-btn merge-btn" id="merge-csv" type="button" title="Подмешать выгрузку CSV (например, исторический log.csv) в локальный накопительный архив без дублей">+ CSV в архив</button>
+      <button class="header-btn open-csv" id="open-csv" type="button" title="Открыть отдельный CSV только для просмотра (не меняя архив)">Открыть CSV</button>
+      <button class="header-btn export" id="export" type="button">Экспорт</button>
+    </div>
+  </header>
+  <main>
+    <p class="meta" id="meta">Загрузка...</p>
+    <div class="archive-bar" id="archive-bar" hidden>
+      <div class="archive-bar-info" id="archive-bar-text"></div>
+      <div class="archive-bar-actions">
+        <button class="find" id="quick-sync-btn" type="button" hidden>Догрузить с Panorama</button>
+        <button class="secondary" id="open-archive-btn" type="button" hidden>Вернуться к архиву</button>
+      </div>
+    </div>
+    <div class="notice" id="boundary-notice" hidden>
+      <span id="boundary-text"></span>
+      <button class="secondary" id="boundary-show" type="button">Показать весь период</button>
+    </div>
+    <section class="cards">
+      <div class="card"><div class="label" id="total-label">Общее время</div><div class="value" id="total">—</div></div>
+      <div class="card"><div class="label" id="count-label">Количество сессий</div><div class="value" id="count">—</div></div>
+      <div class="card"><div class="label" id="period-label">Период</div><div class="value period" id="period">—</div></div>
+    </section>
+
+    <section class="panel" id="filter-panel">
+      <h2>Фильтры и поиск</h2>
+      <div class="filters">
+        <div>
+          <label>Логин, фамилия, ПК или IP</label>
+          <input id="q" placeholder="Поиск по сотруднику, логину, ПК...">
+        </div>
+        <div>
+          <label>Компания</label>
+          <select id="company"><option value="">Компания (Все)</option></select>
+        </div>
+        <div>
+          <label>Шлюз</label>
+          <select id="gateway"><option value="">Шлюз (Все)</option></select>
+        </div>
+        <div>
+          <label>Портал</label>
+          <select id="portal"><option value="">Портал (Все)</option></select>
+        </div>
+        <div>
+          <label>Дата начала</label>
+          <input id="from" type="date">
+        </div>
+        <div>
+          <label>Дата окончания</label>
+          <input id="to" type="date">
+        </div>
+        <div class="btn-group">
+          <button class="find" id="find" type="button">Найти</button>
+          <button class="secondary" id="all-period" type="button" title="Показать все даты из файла и сбросить фильтры">Весь период</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="view-table">
+      <div class="panel-head-row">
+        <h2 id="table-title">Детали сессий</h2>
+        <span class="loading-tag" id="view-loading" hidden>Загрузка...</span>
+      </div>
+      <div class="table-scroll" id="table-wrap"></div>
+      <div class="pager" id="table-pager" hidden></div>
+    </section>
+    <section class="panel" id="view-summary" hidden>
+      <div class="panel-head-row">
+        <h2>Сводный табель</h2>
+        <span class="loading-tag" id="summary-loading" hidden>Загрузка...</span>
+      </div>
+      <div class="table-scroll" id="summary-wrap"></div>
+      <div class="pager" id="summary-pager" hidden></div>
+    </section>
+    <section class="panel" id="view-compare" hidden>
+      <div class="panel-head-row">
+        <h2>Сравнение по времени</h2>
+        <span class="loading-tag" id="compare-loading" hidden>Загрузка...</span>
+      </div>
+      <div id="compare-wrap"></div>
+      <div class="pager" id="compare-pager" hidden></div>
+    </section>
+    <section class="panel" id="view-settings" hidden>
+      <h2>Настройки справочника</h2>
+      <ul class="note" id="limits"></ul>
+      <p class="note">Файл справочника: <span id="users-path"></span>. Пустые имя и компания на экране подставляются из логина и домена.</p>
+      <div class="dir-toolbar">
+        <input id="settings-q" placeholder="Быстрый фильтр по логину, ФИО или компании...">
+        <button class="find" id="save-top" type="button">Сохранить</button>
+        <span class="ok" id="saved-top"></span>
+      </div>
+      <div class="table-scroll" id="settings-wrap"></div>
+      <div class="dir-actions">
+        <button class="find" id="save" type="button">Сохранить</button>
+        <span class="ok" id="saved"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальное окно синхронизации с Palo Alto / Panorama и локального архива -->
+  <div class="modal-backdrop" id="pa-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pa-modal-title">
+      <div class="modal-head">
+        <h3 id="pa-modal-title">Синхронизация с Panorama и локальный архив</h3>
+        <button class="modal-close" id="pa-close" type="button" title="Закрыть">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="pa-section">
+          <h4>
+            <span>1. Подключение к Panorama</span>
+            <span class="ok" id="pa-auth-badge" hidden>API-ключ активен</span>
+          </h4>
+          <div class="pa-grid">
+            <div>
+              <label>IP / хост Panorama</label>
+              <input id="pa-host" value="" placeholder="panorama.example.local">
+            </div>
+            <div>
+              <label>Логин администратора</label>
+              <input id="pa-user" autocomplete="username" placeholder="admin">
+            </div>
+            <div>
+              <label>Пароль</label>
+              <input id="pa-pass" type="password" autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <button class="find" id="pa-connect" type="button">Подключиться</button>
+          </div>
+          <div id="pa-connect-msg" class="note" style="margin-top:8px;"></div>
+          <div class="pa-key-bar">
+            <span id="pa-saved-key-status" class="note">Ключ для фонового автосбора не сохранён.</span>
+            <div class="btn-group">
+              <button class="secondary" id="pa-save-key" type="button" disabled title="Шифрует только API-ключ через Windows DPAPI (привязка к вашей учётке Windows). Пароль на диск не сохраняется.">Сохранить ключ для фонового автосбора</button>
+              <button class="secondary" id="pa-clear-key" type="button" hidden>Удалить ключ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pa-section">
+          <h4>
+            <span>2. Источники логов (<span id="pa-selected-count">0</span> выбрано)</span>
+            <span class="pa-dev-meta">Для локального архива достаточно одной галочки Panorama (~6 сек)</span>
+          </h4>
+          <div class="pa-toolbar">
+            <input id="pa-dev-search" placeholder="Поиск устройства (fw1, hq, branch...)">
+            <button class="secondary" id="pa-sel-pano" type="button">Только Panorama</button>
+            <button class="secondary" id="pa-sel-gp" type="button">GP-шлюзы</button>
+            <button class="secondary" id="pa-sel-active" type="button">Только Active</button>
+            <button class="secondary" id="pa-sel-all" type="button">Все</button>
+            <button class="secondary" id="pa-sel-none" type="button">Снять все</button>
+          </div>
+          <div class="pa-devices" id="pa-devices-list">
+            <div class="note" style="grid-column:1/-1; padding:8px 2px;">Нажмите «Подключиться», чтобы получить список устройств (или сразу «Догрузить с Panorama в архив», если ключ уже сохранён).</div>
+          </div>
+        </div>
+
+        <div class="pa-section">
+          <h4>3. Параметры синхронизации</h4>
+          <div class="pa-opts" style="grid-template-columns: 220px 1fr;">
+            <div>
+              <label>Глубина запроса</label>
+              <select id="pa-days">
+                <option value="0" selected>Всё доступное на Panorama (~3 дня)</option>
+                <option value="7">Последние 7 дней</option>
+                <option value="14">Последние 14 дней</option>
+                <option value="30">Последние 30 дней</option>
+              </select>
+            </div>
+            <div>
+              <label>Режим опроса отдельных файрволов (если выбраны)</label>
+              <select id="pa-mode">
+                <option value="auto" selected>Авто: Panorama target → прямой IP FW</option>
+                <option value="direct">Напрямую по IP файрволов (с jump-хоста)</option>
+                <option value="panorama_proxy">Только через Panorama (target=serial)</option>
+              </select>
+            </div>
+          </div>
+          <div class="pa-checks">
+            <label>
+              <input type="checkbox" id="pa-append-archive" checked>
+              <strong>Догрузить в локальный накопительный архив</strong> (<code>archive/gp_archive.csv</code>, без дублей)
+            </label>
+            <label>
+              <input type="checkbox" id="pa-save-csv">
+              Также сохранить отдельный снимок в <code>exports/</code>
+            </label>
+          </div>
+          <div style="margin-top:10px;">
+            <label>Фильтр GlobalProtect (PAN-OS query)</label>
+            <textarea id="pa-query" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="pa-section" id="pa-progress-box" hidden>
+          <h4>
+            <span id="pa-progress-title">Синхронизация...</span>
+            <span class="pa-dev-meta" id="pa-progress-stats"></span>
+          </h4>
+          <div class="track" style="margin-bottom:10px;">
+            <div class="fill" id="pa-progress-bar" style="width:0%"></div>
+          </div>
+          <div class="pa-log" id="pa-log"></div>
+        </div>
+
+        <details class="sync-history" id="pa-history-box" hidden>
+          <summary>Журнал фоновых и ручных синхронизаций (archive/sync.log)</summary>
+          <div class="pa-log" id="pa-history-log" style="margin-top:8px; max-height:130px;"></div>
+        </details>
+      </div>
+      <div class="modal-foot">
+        <div class="btn-group">
+          <button class="find" id="pa-start" type="button" disabled>Догрузить с Panorama в архив</button>
+          <button class="danger" id="pa-cancel" type="button" hidden>Отмена</button>
+          <button class="secondary" id="pa-download-archive" type="button" hidden>Скачать весь архив CSV</button>
+          <button class="secondary" id="pa-download" type="button" hidden>Скачать порцию CSV</button>
+        </div>
+        <button class="secondary" id="pa-close-foot" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let META = null;
+    let view = "stats";
+    let sortKey = "start_ts";
+    let sortDir = -1;
+    let sumSortKey = "sec";
+    let sumSortDir = -1;
+    let currentPage = 1;
+    let pageSize = 200;
+    let viewAbort = null;
+    let qDebounceTimer = null;
+
+    // Состояние модального окна PA
+    let PA_HAS_KEY = false;
+    let PA_CONNECTED_HOST = "";
+    let PA_IS_PANORAMA = true;
+    let PA_LOCAL_NAME = "Panorama";
+    let PA_DEVICES = [];
+    let PA_POLL_TIMER = null;
+    let PA_WAS_RUNNING = false;
+
+    function normalizeHostClient(value) {
+      return String(value || "").trim().replace(/^https?:\/\//i, "").replace(/^\/+|\/+$/g, "");
+    }
+
+    async function safeJson(response) {
+      const text = await response.text();
+      if (!text) return {};
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        const snippet = text.replace(/\s+/g, " ").trim().slice(0, 140);
+        throw new Error(`Неожиданный ответ сервера (HTTP ${response.status}): ${snippet || "пустой ответ"}`);
+      }
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    function fmtRuDate(iso) {
+      if (!iso) return "—";
+      const [y, m, d] = iso.split("-");
+      return `${d}.${m}.${y}`;
+    }
+
+    function fmtInt(n) {
+      return Number(n || 0).toLocaleString("ru-RU");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function buildQueryParams(forExport) {
+      const params = new URLSearchParams();
+      params.set("view", view);
+      if (view === "settings") {
+        return params;
+      }
+      const q = ($("q").value || "").trim();
+      const company = $("company").value;
+      const gateway = $("gateway").value;
+      const portal = $("portal").value;
+      const from = $("from").value;
+      const to = $("to").value;
+      if (q) params.set("q", q);
+      if (company) params.set("company", company);
+      if (gateway) params.set("gateway", gateway);
+      if (portal) params.set("portal", portal);
+      if (view !== "active") {
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+      }
+      const sk = (view === "summary" || view === "compare") ? sumSortKey : sortKey;
+      const sd = (view === "summary" || view === "compare") ? sumSortDir : sortDir;
+      params.set("sort", sk);
+      params.set("dir", String(sd));
+      if (!forExport) {
+        params.set("page", String(currentPage));
+        params.set("page_size", String(pageSize));
+      }
+      return params;
+    }
+
+    function table(headers, body) {
+      return `<table><thead><tr>${headers}</tr></thead><tbody>${body || `<tr><td class="empty" colspan="12">Ничего не найдено</td></tr>`}</tbody></table>`;
+    }
+
+    function renderPager(pagerId, res) {
+      const el = $(pagerId);
+      const totalItems = res.total_items || 0;
+      const totalPages = res.total_pages || 1;
+      const page = res.page || 1;
+      const ps = res.page_size || pageSize;
+      const offset = res.offset || 0;
+
+      if (totalItems <= 50 && totalPages <= 1) {
+        el.hidden = true;
+        return;
+      }
+      const shownFrom = totalItems ? offset + 1 : 0;
+      const shownTo = Math.min(totalItems, offset + (res.items ? res.items.length : 0));
+      el.hidden = false;
+      el.innerHTML = `
+        <span>Показано <strong>${fmtInt(shownFrom)}–${fmtInt(shownTo)}</strong> из <strong>${fmtInt(totalItems)}</strong></span>
+        <div class="pager-controls">
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--muted);">
+            На странице:
+            <select class="pager-size">
+              <option value="100" ${ps === 100 ? "selected" : ""}>100</option>
+              <option value="200" ${ps === 200 ? "selected" : ""}>200</option>
+              <option value="500" ${ps === 500 ? "selected" : ""}>500</option>
+            </select>
+          </label>
+          <button class="secondary pager-first" type="button" ${page <= 1 ? "disabled" : ""} title="Первая страница">«</button>
+          <button class="secondary pager-prev" type="button" ${page <= 1 ? "disabled" : ""}>← Назад</button>
+          <span>Стр. <strong>${page}</strong> / ${totalPages}</span>
+          <button class="secondary pager-next" type="button" ${page >= totalPages ? "disabled" : ""}>Вперёд →</button>
+          <button class="secondary pager-last" type="button" ${page >= totalPages ? "disabled" : ""} title="Последняя страница">»</button>
+        </div>
+      `;
+      el.querySelector(".pager-size").addEventListener("change", (e) => {
+        pageSize = Number(e.target.value) || 200;
+        currentPage = 1;
+        render();
+      });
+      el.querySelector(".pager-first").addEventListener("click", () => {
+        if (currentPage > 1) { currentPage = 1; render(); }
+      });
+      el.querySelector(".pager-prev").addEventListener("click", () => {
+        if (currentPage > 1) { currentPage -= 1; render(); }
+      });
+      el.querySelector(".pager-next").addEventListener("click", () => {
+        if (currentPage < totalPages) { currentPage += 1; render(); }
+      });
+      el.querySelector(".pager-last").addEventListener("click", () => {
+        if (currentPage < totalPages) { currentPage = totalPages; render(); }
+      });
+    }
+
+    function updateBoundaryNotice(res) {
+      const box = $("boundary-notice");
+      if (!res || !res.boundary_count || view === "active" || view === "settings") {
+        box.hidden = true;
+        return;
+      }
+      const from = $("from").value;
+      $("boundary-text").textContent =
+        `Фильтр по дате входа скрывает ${fmtInt(res.boundary_count)} сес. (${res.boundary_fmt}), которые начались до ${fmtRuDate(from)}, но завершились уже в выбранном периоде.`;
+      box.hidden = false;
+    }
+
+    function renderStats(res) {
+      if (view === "active") {
+        $("total-label").textContent = "Завершённое время";
+        $("total").textContent = "—";
+        $("count-label").textContent = "Активных сессий";
+        $("count").textContent = fmtInt(res.total_count);
+        $("period-label").textContent = "Актуально на момент выгрузки";
+        $("period").textContent = META && META.log_end_clock ? META.log_end_clock : "—";
+        return;
+      }
+      if (view === "settings") return;
+      $("total-label").textContent = "Общее время";
+      $("total").textContent = res.total_fmt || "0с";
+      $("count-label").textContent = "Количество сессий";
+      $("count").textContent = fmtInt(res.total_count);
+      $("period-label").textContent = "Период";
+      $("period").textContent = `${fmtRuDate($("from").value)} — ${fmtRuDate($("to").value)}`;
+    }
+
+    function renderTable(res) {
+      const rows = res.items || [];
+      const offset = res.offset || 0;
+      const cols = [
+        ["#", null],
+        ["Пользователь", "user"],
+        ["Компания", "company"],
+        ["Время входа", "start_ts"],
+        ["Время выхода", "end_ts"],
+        ["Длительность", "duration_sec"],
+        ["Статус", "active"],
+        ["Портал", "portal"],
+        ["IP пользователя", "ip"],
+        ["Регион", "region"],
+        ["Шлюз", "gateway"],
+      ];
+      const head = cols.map(([title, key]) => {
+        if (!key) return `<th>${title}</th>`;
+        const arrow = sortKey === key ? (sortDir > 0 ? " ↑" : " ↓") : "";
+        return `<th data-sort="${key}">${title}${arrow}</th>`;
+      }).join("");
+
+      const body = rows.map((s, i) => `<tr>
+        <td class="num">${offset + i + 1}</td>
+        <td title="${escapeHtml(s.login)}${s.machine ? " · " + escapeHtml(s.machine) : ""}${s.client_os && s.client_os !== "—" ? " · " + escapeHtml(s.client_os) : ""}">${escapeHtml(s.user)}</td>
+        <td>${escapeHtml(s.company)}</td>
+        <td>${s.start}</td>
+        <td>${s.end || "—"}</td>
+        <td>${s.duration}</td>
+        <td><span class="pill ${s.active ? "on" : "off"}">${s.active ? "Активно" : "Завершено"}</span></td>
+        <td>${escapeHtml(s.portal)}</td>
+        <td>${escapeHtml(s.ip)}</td>
+        <td>${escapeHtml(s.region)}</td>
+        <td title="${escapeHtml(s.gateway_raw)}">${escapeHtml(s.gateway)}</td>
+      </tr>`).join("");
+
+      $("table-wrap").innerHTML = table(head, body);
+      $("table-wrap").querySelectorAll("th[data-sort]").forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          const descDefault = key === "start_ts" || key === "end_ts" || key === "duration_sec" || key === "active";
+          sortDir = sortKey === key ? -sortDir : (descDefault ? -1 : 1);
+          sortKey = key;
+          currentPage = 1;
+          render();
+        });
+      });
+      renderPager("table-pager", res);
+    }
+
+    function renderSummary(res) {
+      const groups = res.items || [];
+      const offset = res.offset || 0;
+      const cols = [
+        ["#", null],
+        ["Пользователь", "user"],
+        ["Компания", "company"],
+        ["Сессий", "sessions"],
+        ["Активных", "active"],
+        ["Общее время", "sec"],
+        ["Последний вход", "last_ts"],
+      ];
+      const head = cols.map(([t, key]) => {
+        if (!key) return `<th>${t}</th>`;
+        const arrow = sumSortKey === key ? (sumSortDir > 0 ? " ↑" : " ↓") : "";
+        return `<th data-sum-sort="${key}">${t}${arrow}</th>`;
+      }).join("");
+
+      const body = groups.map((g, i) => {
+        const overlapHtml = (g.overlap_sec || 0) >= 10
+          ? `<span class="overlap-badge" title="Одновременная работа с 2+ устройств: перекрытие ${escapeHtml(g.overlap_fmt)}">без налож. ${escapeHtml(g.net_fmt)}</span>`
+          : "";
+        return `<tr>
+          <td class="num">${offset + i + 1}</td>
+          <td title="${escapeHtml(g.login)}">${escapeHtml(g.user)}</td>
+          <td>${escapeHtml(g.company)}</td>
+          <td>${fmtInt(g.sessions)}</td>
+          <td>${fmtInt(g.active)}</td>
+          <td>${escapeHtml(g.total_fmt)}${overlapHtml}</td>
+          <td>${g.last}</td>
+        </tr>`;
+      }).join("");
+      $("summary-wrap").innerHTML = table(head, body);
+      $("summary-wrap").querySelectorAll("th[data-sum-sort]").forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sumSort;
+          const descDefault = key === "sec" || key === "sessions" || key === "active" || key === "last_ts";
+          sumSortDir = sumSortKey === key ? -sumSortDir : (descDefault ? -1 : 1);
+          sumSortKey = key;
+          currentPage = 1;
+          render();
+        });
+      });
+      renderPager("summary-pager", res);
+    }
+
+    function renderCompare(res) {
+      const groups = res.items || [];
+      const max = Math.max(1, res.max_sec || 1);
+      if (!groups.length) {
+        $("compare-wrap").innerHTML = `<div class="empty">Ничего не найдено</div>`;
+        $("compare-pager").hidden = true;
+        return;
+      }
+      $("compare-wrap").innerHTML = `<div class="bars">${groups.map((g) => {
+        const width = Math.max(2, Math.round((g.sec || 0) / max * 100));
+        return `<div class="bar-row"><div title="${escapeHtml(g.login)}">${escapeHtml(g.user)}</div><div class="track"><div class="fill" style="width:${width}%"></div></div><div>${escapeHtml(g.total_fmt)}</div></div>`;
+      }).join("")}</div>`;
+      renderPager("compare-pager", res);
+    }
+
+    function applySettingsFilter() {
+      const q = ($("settings-q").value || "").trim().toLowerCase();
+      document.querySelectorAll("#settings-wrap tbody tr").forEach((tr) => {
+        if (!q) {
+          tr.hidden = false;
+          return;
+        }
+        const blob = `${tr.dataset.login} ${tr.querySelector(".name").value} ${tr.querySelector(".company").value} ${tr.dataset.suggested}`.toLowerCase();
+        tr.hidden = !blob.includes(q);
+      });
+    }
+
+    function renderSettings(res) {
+      $("limits").innerHTML = (res.limits || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+      $("users-path").textContent = res.users_path || "";
+      const head = ["Логин", "ФИО на экране", "Компания"].map((t) => `<th>${t}</th>`).join("");
+      const body = (res.users || []).map((u) => `<tr data-login="${escapeHtml(u.login)}" data-suggested="${escapeHtml(u.suggested_company)}">
+        <td>${escapeHtml(u.login)}</td>
+        <td><input class="name" value="${escapeHtml(u.name)}" placeholder="Фамилия Имя Отчество"></td>
+        <td><input class="company" value="${escapeHtml(u.company)}" placeholder="${escapeHtml(u.suggested_company)}"></td>
+      </tr>`).join("");
+      $("settings-wrap").innerHTML = table(head, body);
+      applySettingsFilter();
+    }
+
+    function setLoadingState(isLoading) {
+      $("view-loading").hidden = !(isLoading && (view === "stats" || view === "sessions" || view === "active"));
+      $("summary-loading").hidden = !(isLoading && view === "summary");
+      $("compare-loading").hidden = !(isLoading && view === "compare");
+    }
+
+    async function render() {
+      if (!META) return;
+      const isActiveView = view === "active";
+      $("from").disabled = isActiveView;
+      $("to").disabled = isActiveView;
+
+      const showTable = view === "stats" || view === "sessions" || view === "active";
+      $("view-table").hidden = !showTable;
+      $("view-summary").hidden = view !== "summary";
+      $("view-compare").hidden = view !== "compare";
+      $("view-settings").hidden = view !== "settings";
+      $("filter-panel").hidden = view === "settings";
+      if (view === "active") $("table-title").textContent = "Активные сессии (все онлайн-подключения без ограничения по дате входа)";
+      else if (view === "sessions") $("table-title").textContent = "Все сессии";
+      else $("table-title").textContent = "Детали сессий";
+
+      if (viewAbort) viewAbort.abort();
+      viewAbort = new AbortController();
+      setLoadingState(true);
+
+      try {
+        const params = buildQueryParams(false);
+        const resp = await fetch(`/api/view?${params.toString()}`, { signal: viewAbort.signal });
+        const res = await safeJson(resp);
+        if (!resp.ok) throw new Error(res.error || "Ошибка запроса данных");
+
+        if (view === "settings") {
+          $("boundary-notice").hidden = true;
+          renderSettings(res);
+          return;
+        }
+        renderStats(res);
+        updateBoundaryNotice(res);
+        if (showTable) renderTable(res);
+        if (view === "summary") renderSummary(res);
+        if (view === "compare") renderCompare(res);
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        $("meta").classList.add("err");
+        $("meta").textContent = err.message;
+      } finally {
+        setLoadingState(false);
+      }
+    }
+
+    function fillSelect(id, label, items) {
+      const sel = $(id);
+      const current = sel.value;
+      sel.innerHTML = `<option value="">${label} (Все)</option>` + (items || [])
+        .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      sel.value = [...sel.options].some((o) => o.value === current) ? current : "";
+    }
+
+    function applyMeta(metaData, resetDates) {
+      META = metaData;
+      if (resetDates) {
+        $("from").value = META.default_from || "";
+        $("to").value = META.default_to || "";
+        currentPage = 1;
+      }
+      const meta = $("meta");
+      meta.classList.remove("err");
+      if (!META.has_log) {
+        meta.textContent = "Файл лога не загружен. Нажмите «Синхр. с PA», «+ CSV в архив» или «Открыть CSV» в правом верхнем углу.";
+      } else {
+        const extras = [];
+        if (META.skipped_clientless) extras.push(`пропущено clientless: ${fmtInt(META.skipped_clientless)}`);
+        if (META.ha_dups_merged) extras.push(`склеено HA-дублей: ${fmtInt(META.ha_dups_merged)}`);
+        const extraStr = extras.length ? ` (${extras.join(", ")})` : "";
+        meta.textContent = `${fmtInt(META.events)} VPN-событий из ${fmtInt(META.total_rows)} строк${extraStr} · время файла ${META.source_tz}, на экране ${META.display_tz} · ${META.log_path}`;
+      }
+      fillSelect("company", "Компания", META.companies);
+      fillSelect("gateway", "Шлюз", META.gateways);
+      fillSelect("portal", "Портал", META.portals);
+      renderArchiveBar();
+      render();
+    }
+
+    function renderArchiveBar() {
+      const bar = $("archive-bar");
+      const textEl = $("archive-bar-text");
+      const quickBtn = $("quick-sync-btn");
+      const openArchBtn = $("open-archive-btn");
+      if (!META || !META.archive) {
+        bar.hidden = true;
+        return;
+      }
+      const a = META.archive;
+      const last = a.last_sync || {};
+      const showBar = a.exists || a.has_saved_key || (last && last.finished_at);
+      bar.hidden = !showBar;
+      if (!showBar) return;
+
+      bar.classList.remove("warn");
+      const parts = [];
+      if (a.exists) {
+        const range = a.period_min && a.period_max
+          ? `${fmtRuDate(a.period_min)} — ${fmtRuDate(a.period_max)}`
+          : "—";
+        parts.push(`<strong>Локальный архив:</strong> ${fmtInt(a.rows)} событий (${range}, ${a.size_kb} КБ)`);
+      } else {
+        parts.push(`<strong>Локальный архив:</strong> пока пуст`);
+      }
+
+      if (a.retention_days && a.retention_days > 0) {
+        parts.push(`<span class="pa-dev-meta">окно хранения: ${a.retention_days} дн. (автоочистка)</span>`);
+      }
+
+      if (last && last.finished_at) {
+        if (last.ok) {
+          const prunedStr = last.pruned_old ? `, очищено старых: ${last.pruned_old}` : "";
+          parts.push(`последняя синхр.: ${escapeHtml(last.finished_at)} (+${last.added_rows ?? 0} новых${prunedStr})`);
+        } else {
+          bar.classList.add("warn");
+          parts.push(`<span class="err-text">ошибка автосинхр. (${escapeHtml(last.finished_at)}): ${escapeHtml(last.error || "сбой")}</span>`);
+        }
+      } else if (!a.has_saved_key) {
+        parts.push(`<span class="pa-dev-meta">для фонового автосбора сохраните API-ключ в «Синхр. с PA»</span>`);
+      }
+
+      if (!META.is_archive_view && a.exists) {
+        parts.push(`<span class="overlap-badge">сейчас открыт отдельный CSV</span>`);
+      }
+
+      textEl.innerHTML = parts.join(" · ");
+      quickBtn.hidden = !a.has_saved_key;
+      openArchBtn.hidden = !a.exists || !!META.is_archive_view;
+    }
+
+    async function load(resetDates) {
+      const response = await fetch("/api/meta");
+      const data = await safeJson(response);
+      if (!response.ok) throw new Error(data.error || "Ошибка загрузки");
+      applyMeta(data, resetDates);
+    }
+
+    function exportCsv() {
+      if (!META || !META.has_log) return;
+      const params = buildQueryParams(true);
+      window.location.href = `/api/export?${params.toString()}`;
+    }
+
+    async function saveDirectory() {
+      const users = [...document.querySelectorAll("#settings-wrap tbody tr")].map((tr) => ({
+        login: tr.dataset.login,
+        name: tr.querySelector(".name").value.trim(),
+        company: tr.querySelector(".company").value.trim(),
+      }));
+      try {
+        const response = await fetch("/api/directory", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ users }),
+        });
+        const res = await safeJson(response);
+        if (!response.ok) throw new Error(res.error || "Не сохранилось");
+        $("saved").className = "ok";
+        $("saved-top").className = "ok";
+        $("saved").textContent = "Сохранено";
+        $("saved-top").textContent = "Сохранено";
+        await load(false);
+      } catch (err) {
+        $("saved").className = "err-text";
+        $("saved-top").className = "err-text";
+        $("saved").textContent = err.message;
+        $("saved-top").textContent = err.message;
+      }
+    }
+
+    function showFullPeriod(resetFilters) {
+      if (!META) return;
+      if (resetFilters) {
+        $("q").value = "";
+        $("company").value = "";
+        $("gateway").value = "";
+        $("portal").value = "";
+      }
+      $("from").value = META.period_min || "";
+      $("to").value = META.period_max || "";
+      currentPage = 1;
+      render();
+    }
+
+    // --- Модуль автовыгрузки с Palo Alto / Panorama ---
+
+    function updatePaStartLabel() {
+      const toArch = $("pa-append-archive").checked;
+      $("pa-start").textContent = toArch ? "Догрузить в архив" : "Выгрузить как отдельный CSV";
+    }
+
+    function syncPaHostBadge() {
+      const curHost = normalizeHostClient($("pa-host").value);
+      const matched = PA_HAS_KEY && curHost && curHost === PA_CONNECTED_HOST;
+      $("pa-auth-badge").hidden = !matched;
+      $("pa-save-key").disabled = !matched;
+    }
+
+    function renderSavedKeyMeta(st) {
+      const el = $("pa-saved-key-status");
+      const clearBtn = $("pa-clear-key");
+      const hasSaved = !!st.has_saved_key;
+      clearBtn.hidden = !hasSaved;
+      if (hasSaved) {
+        const enc = st.saved_key_enc === "windows-dpapi" ? "Windows DPAPI" : (st.saved_key_enc || "защищён");
+        const when = st.saved_key_at ? ` (${st.saved_key_at})` : "";
+        el.className = "ok";
+        el.textContent = `Ключ сохранён для фонового автосбора (${enc})${when}. Пароль на диск не сохраняется.`;
+      } else {
+        el.className = "note";
+        el.textContent = "Ключ для фонового автосбора не сохранён — подключитесь и нажмите кнопку справа.";
+      }
+      if (st.archive) {
+        $("pa-download-archive").hidden = !st.archive.exists;
+        const hist = st.archive.sync_log || [];
+        $("pa-history-box").hidden = hist.length === 0;
+        if (hist.length) {
+          $("pa-history-log").textContent = hist.join("\n");
+        }
+      }
+    }
+
+    function updatePaSelectedCount() {
+      const checked = document.querySelectorAll("#pa-devices-list input[type='checkbox']:checked").length;
+      $("pa-selected-count").textContent = String(checked);
+      $("pa-start").disabled = !PA_HAS_KEY || checked === 0;
+    }
+
+    function applyPaDeviceSearch() {
+      const q = ($("pa-dev-search").value || "").trim().toLowerCase();
+      document.querySelectorAll("#pa-devices-list .pa-dev-item").forEach((el) => {
+        if (!q) {
+          el.style.display = "flex";
+          return;
+        }
+        const blob = (el.dataset.search || "").toLowerCase();
+        el.style.display = blob.includes(q) ? "flex" : "none";
+      });
+    }
+
+    function renderPaDevices(preselectMode) {
+      const container = $("pa-devices-list");
+      if (!PA_HAS_KEY) {
+        container.innerHTML = `<div class="note" style="grid-column:1/-1; padding:8px 2px;">Нажмите «Подключиться», чтобы получить список устройств из Panorama.</div>`;
+        updatePaSelectedCount();
+        return;
+      }
+
+      const items = [];
+      const localTitle = PA_IS_PANORAMA
+        ? "Panorama (общий буфер всех площадок)"
+        : `${PA_LOCAL_NAME} (локальный файрвол)`;
+      const panoChecked = preselectMode === "pano" || preselectMode === "default" || preselectMode === "all";
+
+      items.push(`
+        <label class="pa-dev-item pano-row" data-search="panorama ${escapeHtml(PA_LOCAL_NAME)} общий">
+          <input type="checkbox" data-serial="" data-hostname="${escapeHtml(PA_LOCAL_NAME)}" data-pano="1" ${panoChecked ? "checked" : ""}>
+          <span>${escapeHtml(localTitle)}</span>
+        </label>
+      `);
+
+      PA_DEVICES.forEach((d) => {
+        const isGp = !!d.is_gp_gateway;
+        const checked = preselectMode === "gp"
+          ? isGp
+          : (preselectMode === "all");
+        const haClass = d.ha_state === "active" ? "ha-active" : "ha-passive";
+        const haBadge = d.ha_state ? `<span class="ha-badge ${haClass}">${escapeHtml(d.ha_state)}</span>` : "";
+        const labelHtml = d.label ? `<span class="pa-dev-meta">(${escapeHtml(d.label)})</span>` : "";
+        const searchBlob = `${d.hostname} ${d.label} ${d.serial} ${d.ip} ${d.ha_state}`;
+        items.push(`
+          <label class="pa-dev-item" data-search="${escapeHtml(searchBlob)}" title="Serial: ${escapeHtml(d.serial)}${d.ip ? " · IP: " + escapeHtml(d.ip) : ""}${d.sw_version ? " · PAN-OS " + escapeHtml(d.sw_version) : ""}">
+            <input type="checkbox" data-serial="${escapeHtml(d.serial)}" data-hostname="${escapeHtml(d.hostname)}" data-ip="${escapeHtml(d.ip || "")}" data-gp="${isGp ? "1" : "0"}" data-ha="${escapeHtml(d.ha_state)}" ${checked ? "checked" : ""}>
+            <span>${escapeHtml(d.hostname)}</span>
+            ${labelHtml}
+            ${d.ip ? `<span class="pa-dev-meta">${escapeHtml(d.ip)}</span>` : ""}
+            ${haBadge}
+          </label>
+        `);
+      });
+
+      container.innerHTML = items.join("");
+      container.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+        cb.addEventListener("change", updatePaSelectedCount);
+      });
+      applyPaDeviceSearch();
+      updatePaSelectedCount();
+    }
+
+    function selectPaPreset(mode) {
+      document.querySelectorAll("#pa-devices-list input[type='checkbox']").forEach((cb) => {
+        const isPano = cb.dataset.pano === "1";
+        if (mode === "all") cb.checked = true;
+        else if (mode === "none") cb.checked = false;
+        else if (mode === "pano") cb.checked = isPano;
+        else if (mode === "gp") cb.checked = !isPano && cb.dataset.gp === "1";
+        else if (mode === "active") cb.checked = !isPano && (cb.dataset.ha === "active" || cb.dataset.ha === "");
+      });
+      updatePaSelectedCount();
+    }
+
+    function applyPaJobStatus(statusPayload) {
+      const job = statusPayload.job;
+      if (!job) return;
+
+      const showBox = job.running || job.done || (job.logs && job.logs.length > 0);
+      $("pa-progress-box").hidden = !showBox;
+      if (showBox) {
+        const pct = Math.max(0, Math.min(100, job.progress_pct || 0));
+        $("pa-progress-bar").style.width = `${pct}%`;
+        if (job.running) {
+          $("pa-progress-title").textContent = `Выгрузка: ${job.current_target || "..."} (${job.done_targets}/${job.total_targets})`;
+        } else if (job.cancelled) {
+          $("pa-progress-title").textContent = "Выгрузка отменена";
+        } else if (job.error) {
+          $("pa-progress-title").textContent = `Ошибка: ${job.error}`;
+        } else {
+          $("pa-progress-title").textContent = "Выгрузка завершена";
+        }
+        $("pa-progress-stats").textContent = `строк: ${job.rows_collected} · дублей убрано: ${job.dups_skipped}`;
+        const logBox = $("pa-log");
+        logBox.textContent = (job.logs || []).join("\n");
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+
+      $("pa-cancel").hidden = !job.running;
+      $("pa-download").hidden = !job.has_download;
+      $("pa-connect").disabled = job.running;
+      if (job.running) {
+        $("pa-start").disabled = true;
+      } else {
+        updatePaSelectedCount();
+      }
+
+      renderSavedKeyMeta(statusPayload);
+      if (PA_WAS_RUNNING && !job.running && job.done && !job.error && !job.cancelled && job.rows_collected > 0) {
+        load(true).catch(() => {});
+      }
+      PA_WAS_RUNNING = !!job.running;
+
+      if (!job.running && PA_POLL_TIMER) {
+        clearInterval(PA_POLL_TIMER);
+        PA_POLL_TIMER = null;
+      }
+    }
+
+    function startPaPolling() {
+      if (PA_POLL_TIMER) return;
+      PA_POLL_TIMER = setInterval(async () => {
+        try {
+          const resp = await fetch("/api/pa/status");
+          if (resp.ok) applyPaJobStatus(await safeJson(resp));
+        } catch (_) {}
+      }, 1200);
+    }
+
+    async function openPaModal() {
+      $("pa-modal").hidden = false;
+      try {
+        const resp = await fetch("/api/pa/status");
+        if (!resp.ok) return;
+        const st = await safeJson(resp);
+        if (st.host && !$("pa-host").value.trim()) $("pa-host").value = st.host;
+        if (st.default_query && !$("pa-query").value.trim()) $("pa-query").value = st.default_query;
+        PA_HAS_KEY = !!st.has_key;
+        PA_CONNECTED_HOST = PA_HAS_KEY ? normalizeHostClient(st.host) : "";
+        PA_IS_PANORAMA = st.is_panorama !== false;
+        PA_LOCAL_NAME = st.local_name || "Panorama";
+        syncPaHostBadge();
+        renderSavedKeyMeta(st);
+        if (PA_HAS_KEY) {
+          if (st.devices && st.devices.length) PA_DEVICES = st.devices;
+          if (!document.querySelector("#pa-devices-list input[type='checkbox']")) {
+            renderPaDevices("default");
+          }
+        }
+        updatePaStartLabel();
+        applyPaJobStatus(st);
+        if (st.job && st.job.running) startPaPolling();
+      } catch (_) {}
+    }
+
+    function closePaModal() {
+      $("pa-modal").hidden = true;
+    }
+
+    async function connectPa() {
+      const msg = $("pa-connect-msg");
+      msg.className = "note";
+      msg.textContent = "Подключение к Panorama и получение списка устройств...";
+      $("pa-connect").disabled = true;
+      try {
+        const host = $("pa-host").value.trim();
+        const username = $("pa-user").value.trim();
+        const password = $("pa-pass").value;
+        const useCached = PA_HAS_KEY && !username && !password;
+        const resp = await fetch("/api/pa/devices", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ host, username, password, use_cached_key: useCached }),
+        });
+        const res = await safeJson(resp);
+        if (!resp.ok) throw new Error(res.error || "Ошибка подключения");
+
+        PA_HAS_KEY = true;
+        PA_CONNECTED_HOST = normalizeHostClient(res.host);
+        PA_IS_PANORAMA = res.is_panorama !== false;
+        PA_LOCAL_NAME = res.local_name || "Panorama";
+        PA_DEVICES = res.devices || [];
+        $("pa-host").value = res.host;
+        syncPaHostBadge();
+        $("pa-pass").value = "";
+        if (res.default_query && !$("pa-query").value.trim()) {
+          $("pa-query").value = res.default_query;
+        }
+        renderPaDevices("default");
+        msg.className = "ok";
+        msg.textContent = PA_IS_PANORAMA
+          ? `Подключено к Panorama (${res.host}). Найдено подключённых устройств: ${PA_DEVICES.length}.`
+          : `Прямое подключение к файрволу ${PA_LOCAL_NAME} (${res.host}).`;
+      } catch (err) {
+        msg.className = "err-text";
+        msg.textContent = err.message;
+      } finally {
+        $("pa-connect").disabled = false;
+      }
+    }
+
+    async function startPaExport() {
+      const targets = [...document.querySelectorAll("#pa-devices-list input[type='checkbox']:checked")].map((cb) => ({
+        serial: cb.dataset.serial || "",
+        hostname: cb.dataset.hostname || "Panorama",
+        ip: cb.dataset.ip || "",
+      }));
+      if (!targets.length) return;
+
+      const msg = $("pa-connect-msg");
+      try {
+        const resp = await fetch("/api/pa/export", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            host: $("pa-host").value.trim(),
+            targets,
+            query: $("pa-query").value.trim(),
+            days_back: Number($("pa-days").value || 0),
+            save_csv: $("pa-save-csv").checked,
+            fetch_mode: $("pa-mode").value || "auto",
+            append_to_archive: $("pa-append-archive").checked,
+          }),
+        });
+        const res = await safeJson(resp);
+        if (!resp.ok) throw new Error(res.error || "Не удалось запустить выгрузку");
+        PA_WAS_RUNNING = true;
+        const stResp = await fetch("/api/pa/status");
+        if (stResp.ok) applyPaJobStatus(await safeJson(stResp));
+        startPaPolling();
+      } catch (err) {
+        msg.className = "err-text";
+        msg.textContent = err.message;
+      }
+    }
+
+    async function cancelPaExport() {
+      try {
+        await fetch("/api/pa/cancel", { method: "POST" });
+      } catch (_) {}
+    }
+
+    async function savePaKey() {
+      const msg = $("pa-connect-msg");
+      try {
+        const resp = await fetch("/api/pa/save-key", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            host: $("pa-host").value.trim(),
+            query: $("pa-query").value.trim(),
+          }),
+        });
+        const res = await safeJson(resp);
+        if (!resp.ok) throw new Error(res.error || "Не удалось сохранить ключ");
+        msg.className = "ok";
+        msg.textContent = "API-ключ зашифрован и сохранён. Теперь можно запустить install_autosync.bat для тихого ежедневного автосбора.";
+        const stResp = await fetch("/api/pa/status");
+        if (stResp.ok) renderSavedKeyMeta(await safeJson(stResp));
+        load(false).catch(() => {});
+      } catch (err) {
+        msg.className = "err-text";
+        msg.textContent = err.message;
+      }
+    }
+
+    async function clearPaKey() {
+      const msg = $("pa-connect-msg");
+      try {
+        const resp = await fetch("/api/pa/clear-key", { method: "POST" });
+        const res = await safeJson(resp);
+        if (!resp.ok) throw new Error(res.error || "Не удалось удалить ключ");
+        msg.className = "note";
+        msg.textContent = "Сохранённый API-ключ удалён с диска.";
+        const stResp = await fetch("/api/pa/status");
+        if (stResp.ok) renderSavedKeyMeta(await safeJson(stResp));
+        load(false).catch(() => {});
+      } catch (err) {
+        msg.className = "err-text";
+        msg.textContent = err.message;
+      }
+    }
+
+    async function quickSyncPanorama() {
+      const btn = $("quick-sync-btn");
+      btn.disabled = true;
+      btn.textContent = "Синхронизация...";
+      try {
+        const stResp = await fetch("/api/pa/status");
+        const st = await safeJson(stResp);
+        if (!st.has_key) {
+          openPaModal();
+          return;
+        }
+        const resp = await fetch("/api/pa/export", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            host: st.host,
+            targets: [{ serial: "", hostname: st.local_name || "Panorama", ip: "" }],
+            query: st.default_query,
+            days_back: 0,
+            save_csv: false,
+            fetch_mode: "auto",
+            append_to_archive: true,
+          }),
+        });
+        const res = await safeJson(resp);
+        if (!resp.ok) throw new Error(res.error || "Не удалось запустить синхронизацию");
+        PA_WAS_RUNNING = true;
+        openPaModal();
+      } catch (err) {
+        $("meta").classList.add("err");
+        $("meta").textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Догрузить с Panorama";
+      }
+    }
+
+    async function openArchiveView() {
+      try {
+        const resp = await fetch("/api/archive/open", { method: "POST" });
+        const data = await safeJson(resp);
+        if (!resp.ok) throw new Error(data.error || "Не удалось открыть архив");
+        applyMeta(data, true);
+      } catch (err) {
+        $("meta").classList.add("err");
+        $("meta").textContent = err.message;
+      }
+    }
+
+    // --- Привязка событий ---
+
+    document.querySelectorAll("nav button").forEach((button) => {
+      button.addEventListener("click", () => {
+        view = button.dataset.view;
+        currentPage = 1;
+        document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b === button));
+        render();
+      });
+    });
+
+    function triggerFilterRender() {
+      currentPage = 1;
+      render();
+    }
+
+    $("find").addEventListener("click", triggerFilterRender);
+    $("all-period").addEventListener("click", () => showFullPeriod(true));
+    $("boundary-show").addEventListener("click", () => showFullPeriod(false));
+    ["company", "gateway", "portal", "from", "to"].forEach((id) => $(id).addEventListener("change", triggerFilterRender));
+    $("q").addEventListener("input", () => {
+      clearTimeout(qDebounceTimer);
+      qDebounceTimer = setTimeout(triggerFilterRender, 250);
+    });
+    $("q").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        clearTimeout(qDebounceTimer);
+        triggerFilterRender();
+      }
+    });
+    $("settings-q").addEventListener("input", applySettingsFilter);
+    $("export").addEventListener("click", exportCsv);
+    $("save").addEventListener("click", saveDirectory);
+    $("save-top").addEventListener("click", saveDirectory);
+
+    $("open-pa").addEventListener("click", openPaModal);
+    $("pa-close").addEventListener("click", closePaModal);
+    $("pa-close-foot").addEventListener("click", closePaModal);
+    $("pa-modal").addEventListener("click", (e) => {
+      if (e.target === $("pa-modal")) closePaModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("pa-modal").hidden) closePaModal();
+    });
+    $("pa-host").addEventListener("input", syncPaHostBadge);
+    $("pa-connect").addEventListener("click", connectPa);
+    $("pa-pass").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") connectPa();
+    });
+    $("pa-dev-search").addEventListener("input", applyPaDeviceSearch);
+    $("pa-sel-gp").addEventListener("click", () => selectPaPreset("gp"));
+    $("pa-sel-pano").addEventListener("click", () => selectPaPreset("pano"));
+    $("pa-sel-active").addEventListener("click", () => selectPaPreset("active"));
+    $("pa-sel-all").addEventListener("click", () => selectPaPreset("all"));
+    $("pa-sel-none").addEventListener("click", () => selectPaPreset("none"));
+    $("pa-start").addEventListener("click", startPaExport);
+    $("pa-cancel").addEventListener("click", cancelPaExport);
+    $("pa-save-key").addEventListener("click", savePaKey);
+    $("pa-clear-key").addEventListener("click", clearPaKey);
+    $("pa-append-archive").addEventListener("change", updatePaStartLabel);
+    $("quick-sync-btn").addEventListener("click", quickSyncPanorama);
+    $("open-archive-btn").addEventListener("click", openArchiveView);
+    $("pa-download-archive").addEventListener("click", () => {
+      window.location.href = "/api/archive/download";
+    });
+    $("pa-download").addEventListener("click", () => {
+      window.location.href = "/api/pa/download";
+    });
+
+    $("merge-csv").addEventListener("click", () => $("merge-csv-file").click());
+    $("merge-csv-file").addEventListener("change", async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const meta = $("meta");
+      meta.classList.remove("err");
+      meta.textContent = `Подмешивание ${file.name} в архив...`;
+      try {
+        const response = await fetch("/api/archive/merge-csv", {
+          method: "POST",
+          headers: { "X-Filename": encodeURIComponent(file.name) },
+          body: await file.arrayBuffer(),
+        });
+        const data = await safeJson(response);
+        if (!response.ok) throw new Error(data.error || "Ошибка импорта CSV в архив");
+        const m = data.merge_result || {};
+        applyMeta(data, true);
+        meta.textContent = `Импорт ${file.name} в архив завершён: +${m.added_rows ?? 0} новых, дублей: ${m.dups_skipped ?? 0}`
+          + (m.noise_skipped ? `, шума: ${m.noise_skipped}` : "")
+          + (m.pruned_old ? `, очищено старше ${m.retention_days ?? 365} дн.: ${m.pruned_old}` : "")
+          + ` · всего в архиве: ${fmtInt(m.total_rows ?? 0)} событий.`;
+      } catch (err) {
+        meta.classList.add("err");
+        meta.textContent = err.message;
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    $("open-csv").addEventListener("click", () => $("csv-file").click());
+    $("csv-file").addEventListener("change", async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const meta = $("meta");
+      meta.classList.remove("err");
+      meta.textContent = `Загрузка ${file.name}...`;
+      try {
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "X-Filename": encodeURIComponent(file.name) },
+          body: await file.arrayBuffer(),
+        });
+        const data = await safeJson(response);
+        if (!response.ok) throw new Error(data.error || "Ошибка чтения CSV");
+        applyMeta(data, true);
+      } catch (err) {
+        meta.classList.add("err");
+        meta.textContent = err.message;
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    load(true).catch((error) => {
+      $("meta").classList.add("err");
+      $("meta").textContent = error.message;
+    });
+  </script>
+</body>
+</html>

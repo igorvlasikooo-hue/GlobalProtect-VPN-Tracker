@@ -1,7 +1,23 @@
+# Локальный накопительный архив, логи и сохранённый API-ключ
 archive/
 exports/
+
+# Локальные настройки инфраструктуры и справочник сотрудников
+config.json
 users.csv
+
+# Временные выгрузки и архивы
 *.csv
 *.zip
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
